@@ -1,0 +1,128 @@
+{
+  "name": "modpi",
+  "version": "1.0.65",
+  "description": "MoDPI - Sansürsüz internete merhaba!",
+  "author": {
+    "name": "MotionStudioDev",
+    "email": "destek@motion.dev"
+  },
+  "homepage": "https://github.com/MotionStudioTr/MoDPI",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MotionStudioTr/MoDPI.git"
+  },
+  "license": "MIT",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "build:core": "node scripts/build-core.js",
+    "build:core:advanced": "node scripts/build-core-advanced.js",
+    "fetch:windivert": "node scripts/fetch-windivert.js",
+    "fetch:tor": "node scripts/fetch-tor.js",
+    "fetch:adblock": "node electron/tools/adblock/build-list.js",
+    "fetch:filters": "node scripts/fetch-filter-lists.js",
+    "build:filters": "node scripts/build-extension-filters.js",
+    "icons": "electron scripts/make-icons.js",
+    "start": "electron .",
+    "dist": "npm run build:core && npm run build:core:advanced && npm run fetch:tor && npm run build:filters && npm run icons && electron-builder --win nsis --publish never",
+    "pack:dir": "npm run build:core && electron-builder --dir --publish never",
+    "test": "node tools/smoke-test.js"
+  },
+  "dependencies": {
+    "electron-store": "^8.2.0",
+    "electron-updater": "6.8.9"
+  },
+  "devDependencies": {
+    "electron": "43.8.1",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "com.motion.modpi",
+    "productName": "MoDPI",
+    "copyright": "Copyright © 2026 MotionStudioDev",
+    "directories": {
+      "buildResources": "public",
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "public/**/*",
+      "extension/**/*",
+      "package.json",
+      "LICENSE",
+      "NOTICE.md",
+      "!**/*.map",
+      "!**/*.pdb"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false
+    },
+    "asarUnpack": [
+      "electron/tools/core/**",
+      "electron/tools/adblock/**",
+      "electron/tools/tor/**",
+      "extension/**"
+    ],
+    "extraResources": [
+      {
+        "from": "public/mlogo.ico",
+        "to": "mlogo.ico"
+      },
+      {
+        "from": "public/mlogo.png",
+        "to": "mlogo.png"
+      },
+      {
+        "from": "public",
+        "to": ".",
+        "filter": [
+          "tray-on*",
+          "tray-off*"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "public/mlogo.ico",
+      "artifactName": "MoDPI-${version}-Windows-x64-Setup.${ext}",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signExecutable": false,
+      "files": [
+        "electron/tools/core/win32-x64/**",
+        "electron/tools/tor/win32-x64/**"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MoDPI",
+      "installerIcon": "public/mlogo.ico",
+      "uninstallerIcon": "public/mlogo.ico",
+      "include": "scripts/installer.nsh",
+      "differentialPackage": false,
+      "language": "1055",
+      "uninstallUrlHelp": "https://github.com/MotionStudioTr/MoDPI",
+      "uninstallUrlInfoAbout": "https://github.com/MotionStudioTr/MoDPI",
+      "uninstallUrlUpdateInfo": "https://github.com/MotionStudioTr/MoDPI/releases"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "MotionStudioTr",
+        "repo": "MoDPI"
+      }
+    ]
+  }
+}
