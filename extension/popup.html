@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>MoDPI Reklam Engelleyici</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <span class="brand">
+      <span class="logo"><img src="icon128.png" alt=""></span>
+      <span class="brand-txt">
+        <span class="brand-name">MoDPI</span>
+        <span class="brand-sub">Reklam Engelleyici</span>
+      </span>
+    </span>
+    <span class="pill" id="statePill"><span class="dot"></span><span id="stateLine">Durum okunuyor…</span></span>
+  </header>
+
+  <main class="sheet">
+    <section class="card hero">
+      <label class="row master">
+        <span class="row-main">
+          <span class="row-title">Bu tarayıcıda engelleme</span>
+          <span class="row-desc" id="masterDesc">MoDPI ayarıyla birlikte çalışır.</span>
+        </span>
+        <span class="switch"><input type="checkbox" id="swOn"><span class="track"></span><span class="knob"></span></span>
+      </label>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <span class="stat-num" id="statNum">—</span>
+        <span class="stat-label">Bu sayfada gizlenen</span>
+        <span class="stat-note" id="statNote">sayaç okunuyor…</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="statLists">14/14</span>
+        <span class="stat-label">Açık liste</span>
+        <span class="stat-note">ağ filtreleri</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <label class="row opt" id="rowFilters">
+        <span class="row-main">
+          <span class="row-title">Ağ filtreleri</span>
+          <span class="row-desc" id="filtersDesc">Aşağıdaki listeleri topluca açar/kapatır.</span>
+        </span>
+        <span class="switch"><input type="checkbox" id="swFilters"><span class="track"></span><span class="knob"></span></span>
+      </label>
+
+      <div class="list-body" id="listRows">
+        <div class="group sub">Varsayılan</div>
+
+        <label class="row list" id="rowEasyList" title="Ana reklam listesi: banner’lar, görseller ve reklam ağları.">
+          <span class="row-main"><span class="row-title">EasyList</span></span>
+          <span class="switch"><input type="checkbox" id="swEasyList"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <label class="row list" id="rowEasyPrivacy" title="İzleyiciler, ölçüm betikleri ve tıklama takibi.">
+          <span class="row-main"><span class="row-title">EasyPrivacy</span></span>
+          <span class="switch"><input type="checkbox" id="swEasyPrivacy"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <label class="row list" id="rowPeterlowe" title="Bilinen reklam ve izleme sunucuları.">
+          <span class="row-main"><span class="row-title">Peter Lowe</span></span>
+          <span class="switch"><input type="checkbox" id="swPeterlowe"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <label class="row list" id="rowUblock" title="Reklam ağları, site düzeltmeleri ve YouTube uçları için MoDPI kural seti.">
+          <span class="row-main"><span class="row-title">MoDPI Filtreleri</span></span>
+          <span class="switch"><input type="checkbox" id="swUblock"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <div class="group sub">Reklamlar</div>
+
+        <label class="row list" id="rowAdguardmobile" title="Bilinen mobil reklam ağları ve uygulama içi reklam sunucuları.">
+          <span class="row-main"><span class="row-title">AdGuard Mobil</span></span>
+          <span class="switch"><input type="checkbox" id="swAdguardmobile"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <div class="group sub">Gizlilik</div>
+
+        <label class="row list" id="rowLanblock" title="Web sayfalarının yerel ağdaki cihaz ve yönlendiricilere erişmesini keser.">
+          <span class="row-main"><span class="row-title">LAN’a dışarıdan sızma</span></span>
+          <span class="switch"><input type="checkbox" id="swLanblock"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <div class="group sub">Güvenlik</div>
+
+        <label class="row list" id="rowUblockbadware" title="Zararlı yazılım dağıtan reklam ağları ve sahte siteler.">
+          <span class="row-main"><span class="row-title">MoDPI Zararlı Yazılım</span></span>
+          <span class="switch"><input type="checkbox" id="swUblockbadware"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <label class="row list" id="rowUrlhaus" title="Zararlı yazılım, kimlik avı ve dolandırıcılık adresleri (URLhaus).">
+          <span class="row-main"><span class="row-title">Malicious URL Blocklist</span></span>
+          <span class="switch"><input type="checkbox" id="swUrlhaus"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <div class="group sub">Rahatsız ediciler</div>
+
+        <label class="row list" id="rowCookies" title="“Çerezleri kabul et” katmanlarını ve çerez kutularını gizler.">
+          <span class="row-main"><span class="row-title">Çerez bildirimleri</span></span>
+          <span class="switch"><input type="checkbox" id="swCookies"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <label class="row list" id="rowNotifications" title="“Bildirimlere izin ver” çağrılarını ve katmanlarını gizler.">
+          <span class="row-main"><span class="row-title">Bildirim istekleri</span></span>
+          <span class="switch"><input type="checkbox" id="swNotifications"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <label class="row list" id="rowAnnoyances" title="Anket, sosyal paylaşım ve sohbet balonları, üstte açılan duyurular.">
+          <span class="row-main"><span class="row-title">Diğer rahatsız ediciler</span></span>
+          <span class="switch"><input type="checkbox" id="swAnnoyances"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <label class="row list" id="rowSocial" title="Sayfalara gömülen Facebook, X ve benzeri paylaşım düğmeleri.">
+          <span class="row-main"><span class="row-title">Sosyal widget’lar</span></span>
+          <span class="switch"><input type="checkbox" id="swSocial"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <div class="group sub">Bölgeler, diller</div>
+
+        <label class="row list" id="rowAdguardtr" title="Türkçe siteler, bahis ve dizi/film siteleri.">
+          <span class="row-main"><span class="row-title">AdGuard Türkçe</span></span>
+          <span class="switch"><input type="checkbox" id="swAdguardtr"><span class="track"></span><span class="knob"></span></span>
+        </label>
+
+        <div class="group sub">Diğer</div>
+
+        <label class="row list" id="rowUblockexp" title="Deneysel kurallar; bazı sitelerde beklenmedik sonuç verebilir.">
+          <span class="row-main"><span class="row-title">MoDPI Deneysel</span></span>
+          <span class="switch"><input type="checkbox" id="swUblockexp"><span class="track"></span><span class="knob"></span></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span class="card-title">Sayfa içi reklamlar</span></div>
+
+      <label class="row opt" id="rowCosmetic">
+        <span class="row-main">
+          <span class="row-title">Kalan reklamları gizle</span>
+          <span class="row-desc">Bilinen ağlardan arta kalan banner, çerçeve ve boş alanlar.</span>
+        </span>
+        <span class="switch"><input type="checkbox" id="swCosmetic"><span class="track"></span><span class="knob"></span></span>
+      </label>
+
+      <label class="row opt" id="rowPaths">
+        <span class="row-main">
+          <span class="row-title">Reklam adresi kalıpları</span>
+          <span class="row-desc">/ads/, /banners/, /reklam/ gibi yollardaki görsel ve videoları hiç yüklemez.</span>
+        </span>
+        <span class="switch"><input type="checkbox" id="swPaths"><span class="track"></span><span class="knob"></span></span>
+      </label>
+
+      <label class="row opt" id="rowBetting">
+        <span class="row-main">
+          <span class="row-title">Bahis reklamlarını gizle</span>
+          <span class="row-desc">Marka adı görselde, bağlantıda ya da adreste geçen bahis banner’ları.</span>
+        </span>
+        <span class="switch"><input type="checkbox" id="swBetting"><span class="track"></span><span class="knob"></span></span>
+      </label>
+
+      <label class="row opt" id="rowAggressive">
+        <span class="row-main">
+          <span class="row-title">Agresif mod</span>
+          <span class="row-desc">Adında “reklam/banner/sponsor” geçen tüm kapları gizler; nadiren site içeriğini de gizleyebilir.</span>
+        </span>
+        <span class="switch"><input type="checkbox" id="swAggressive"><span class="track"></span><span class="knob"></span></span>
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span class="card-title">YouTube</span></div>
+
+      <label class="row opt" id="rowYoutube">
+        <span class="row-main">
+          <span class="row-title">Video içi reklamlar</span>
+          <span class="row-desc">Reklam listelerini oynatıcı verisinden siler, reklamı atlar, katmanları kaldırır.</span>
+        </span>
+        <span class="switch"><input type="checkbox" id="swYoutube"><span class="track"></span><span class="knob"></span></span>
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="card-head" id="siteGroup"><span class="card-title">Bu site</span></div>
+
+      <label class="row opt" id="siteRow">
+        <span class="row-main">
+          <span class="row-title" id="siteTitle">Bu sitede engelleme</span>
+          <span class="row-desc host" id="siteHost">—</span>
+        </span>
+        <span class="switch"><input type="checkbox" id="swSite"><span class="track"></span><span class="knob"></span></span>
+      </label>
+    </section>
+
+    <p class="foot">Ayarlar anında uygulanır. MoDPI’da kapatınca buradaki her şey de kapanır; YouTube’da sayfayı bir kez yenileyin.</p>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

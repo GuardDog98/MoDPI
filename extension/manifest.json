@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "MoDPI Reklam Engelleyici",
+  "version": "1.4.4",
+  "description": "MoDPI süzgeç listeleri (EasyList, EasyPrivacy, MoDPI, AdGuard Türkçe/Mobil, Malicious URL Blocklist, çerez ve rahatsız edici listeleri) ile ağ reklamlarını keser, sayfa içi ve YouTube reklamlarını temizler.",
+  "minimum_chrome_version": "120",
+  "icons": { "128": "icon128.png" },
+  "action": {
+    "default_title": "MoDPI Reklam Engelleyici",
+    "default_popup": "popup.html",
+    "default_icon": { "128": "icon128.png" }
+  },
+  "permissions": ["declarativeNetRequest", "storage", "alarms", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "core", "enabled": true, "path": "rules/core.json" },
+      { "id": "easylist", "enabled": true, "path": "rules/easylist.json" },
+      { "id": "easyprivacy", "enabled": true, "path": "rules/easyprivacy.json" },
+      { "id": "ublock", "enabled": true, "path": "rules/ublock.json" },
+      { "id": "ublockbadware", "enabled": true, "path": "rules/ublockbadware.json" },
+      { "id": "adguardtr", "enabled": true, "path": "rules/adguardtr.json" },
+      { "id": "peterlowe", "enabled": true, "path": "rules/peterlowe.json" },
+      { "id": "adguardmobile", "enabled": true, "path": "rules/adguardmobile.json" },
+      { "id": "urlhaus", "enabled": true, "path": "rules/urlhaus.json" },
+      { "id": "lanblock", "enabled": true, "path": "rules/lanblock.json" },
+      { "id": "cookies", "enabled": true, "path": "rules/cookies.json" },
+      { "id": "annoyances", "enabled": true, "path": "rules/annoyances.json" }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["brands.js", "filter.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["yt-main.js"],
+      "run_at": "document_start",
+      "all_frames": false,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["youtube.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

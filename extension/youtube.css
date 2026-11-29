@@ -1,0 +1,75 @@
+/* YouTube: reklam alanları görünmesin (içerik ve oynatıcı yerinde kalır). */
+
+/* 1) Reklamın kendisi. Eski (ytd-*) ve yeni (view-model) arayüz birlikte. */
+#masthead-ad,
+#player-ads,
+#panels ytd-ads-engagement-panel-content-renderer,
+ytd-ads-engagement-panel-content-renderer,
+ytd-display-ad-renderer,
+ytd-promoted-sparkles-web-renderer,
+ytd-promoted-sparkles-text-search-renderer,
+ytd-promoted-video-renderer,
+ytd-ad-slot-renderer,
+ytd-in-feed-ad-layout-renderer,
+ytd-banner-promo-renderer,
+ytd-statement-banner-renderer,
+ytd-companion-slot-renderer,
+ytd-action-companion-ad-renderer,
+ytd-video-masthead-ad-v3-renderer,
+ytd-primetime-promo-renderer,
+ytd-compact-promoted-video-renderer,
+ytd-compact-promoted-item-renderer,
+ytd-search-pyv-renderer,
+ytm-promoted-sparkles-web-renderer,
+ytm-companion-slot,
+yt-ad-slot-view-model,
+yt-ad-badge-view-model,
+[is-ad],
+[ad-slot],
+[data-ad-slot],
+.ytp-ad-overlay-container,
+.ytp-ad-image-overlay,
+.ytp-ad-text-overlay,
+.ytp-ad-player-overlay-layout,
+.ytp-ad-overlay-slot,
+.ytp-ad-module,
+.ytp-ad-progress-list,
+.ytp-ad-survey,
+#clarify-box {
+  display: none !important;
+}
+
+/* 2) Reklamı taşıyan hücre de gizlenir.
+ * Yalnızca iç öğe gizlenince ızgara hücresi boş (siyah) kalıyordu: ana
+ * sayfada reklam yerine "iki kayıp kutu" görünüyordu. Hücre de gizlenince
+ * ızgara yeniden akar. (:has — Chrome 105+; manifest en az 120 ister.) */
+#contents > ytd-rich-item-renderer:has(> ytd-ad-slot-renderer),
+#contents > ytd-rich-item-renderer:has(> ytd-in-feed-ad-layout-renderer),
+ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+ytd-rich-item-renderer:has(ytd-in-feed-ad-layout-renderer),
+ytd-rich-item-renderer:has(> ytd-display-ad-renderer),
+ytd-rich-item-renderer:has(> ytd-promoted-sparkles-web-renderer),
+ytd-rich-item-renderer:has(> ytd-promoted-video-renderer),
+ytd-rich-item-renderer:has(> ytd-compact-promoted-video-renderer),
+ytd-rich-item-renderer:has(> ytd-compact-promoted-item-renderer),
+ytd-rich-item-renderer:has(> yt-ad-slot-view-model),
+ytd-rich-item-renderer:has([is-ad]),
+yt-lockup-view-model:has(yt-ad-slot-view-model),
+yt-lockup-view-model:has(> yt-ad-slot-view-model),
+yt-lockup-view-model:has([is-ad]),
+yt-lockup-view-model:has(yt-ad-badge-view-model),
+ytd-video-renderer:has(ytd-ad-slot-renderer),
+ytd-compact-video-renderer:has(ytd-ad-slot-renderer),
+ytd-playlist-video-renderer:has(ytd-ad-slot-renderer),
+ytd-reel-item-renderer:has(ytd-ad-slot-renderer),
+ytd-rich-section-renderer:has(> ytd-statement-banner-renderer),
+ytd-rich-section-renderer:has(> ytd-banner-promo-renderer),
+ytd-rich-section-renderer:has(> ytd-ad-slot-renderer),
+ytd-rich-section-renderer:has(> ytd-in-feed-ad-layout-renderer),
+ytd-rich-section-renderer:has(> ytd-display-ad-renderer),
+ytd-rich-section-renderer:has(> yt-ad-slot-view-model),
+ytd-item-section-renderer:has(> #contents > ytd-ad-slot-renderer),
+ytd-watch-next-secondary-results-renderer:has(> ytd-ad-slot-renderer),
+#shorts-inner-container .ytd-shorts:has(> .ytd-reel-video-renderer > ytd-ad-slot-renderer) {
+  display: none !important;
+}

@@ -1,0 +1,76 @@
+/*
+ * Agresif gizleme: adında/sınıfında reklam izi taşıyan kaplar.
+ *
+ * cosmetic.css yalnızca bilinen reklam ağlarını hedefler; buradakiler genel
+ * kalıplardır ve sitenin kendi alan adından gelen banner'ları da yakalar.
+ * Ayarlardan kapatılabilir: bazı sitelerde "reklam" adlı bir bölüm içerik
+ * olabilir, o yüzden varsayılanı kullanıcı yönetir.
+ */
+
+[class*="reklam"],
+[id*="reklam"],
+[class*="advert"],
+[id*="advert"],
+[class*="adsbanner"],
+[class*="ad-banner"],
+[class*="ad_banner"],
+[class*="adsense"],
+[class*="adslot"],
+[class*="ad-slot"],
+[class*="ad-unit"],
+[class*="ad-container"],
+[class*="ad-wrapper"],
+[class*="ad-holder"],
+[class*="adbox"],
+[class*="ad-box"],
+[class*="sponsor-box"],
+[class*="sponsorlu"],
+[class*="popunder"],
+[class*="bahis"],
+[class*="fixed-ad"],
+[id*="fixed-ad"],
+iframe[src*="/ads/"],
+iframe[src*="banner"],
+iframe[src*="reklam"],
+iframe[src*="advert"],
+iframe[src*="popunder"],
+img[src*="/ads/"],
+img[src*="/banner"],
+img[src*="reklam"],
+img[src*="advert"] {
+  display: none !important;
+}
+
+/*
+ * Reklam yönlendiricilerine çıkan bağlar.
+ *
+ * Bahis banner'larının görseli sitenin kendi sunucusunda durur, yalnızca
+ * tıklama hedefi bu kısa bağlantı adreslerine gider; ağ süzgeci bu yüzden
+ * devreye girmez. Bağı gizlemek banner'ı da götürür. Liste filter.js'teki
+ * AD_LINK_HOSTS ile aynı tutulmalı.
+ */
+a[href*="//shrgo.net/"],
+a[href*="//bsinplus.com/"],
+a[href*="//clbanners.com/"],
+a[href*="//adbetnetwork.com/"],
+a[href*="//adnatro.com/"],
+a[href*="//adzbaba.com/"],
+a[href*="//gmgreklam.com/"],
+a[href*="//kingads2.org/"],
+a[href*="//yelads2.com/"],
+a[href*="//piaads.com/"],
+a[href*="//pixad.com.tr/"],
+a[href*="//reklam7.com/"],
+a[href*="//reklam8.net/"],
+a[href*="//reklamstore.com/"],
+a[href*="//reklamatik.com/"],
+a[href*="//reklamdor.com/"],
+a[href*="//reklamnative.com/"],
+a[href*="//medyanative.com/"],
+a[href*="//likevertising.com/"],
+a[href*="//publisher-network.com/"],
+a[href*="//siberreklam.com/"],
+a[href*="//intermediaworks.com/"],
+a[href*="//shorteleven.online/"] {
+  display: none !important;
+}
