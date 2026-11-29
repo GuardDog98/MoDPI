@@ -1,0 +1,1081 @@
+<!doctype html>
+<html lang="tr" data-theme="koyu">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'">
+  <title>MoDPI</title>
+  <link rel="icon" href="../public/mlogo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- Başlık çubuğu -->
+  <div class="titlebar">
+    <div class="tb-brand"><img src="../public/mlogo.png" alt="">MoDPI</div>
+    <div class="tb-spacer"></div>
+    <div class="tb-btns">
+      <button class="tb-btn" id="btnMin" title="Küçült">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M1.5 6h9" />
+        </svg>
+      </button>
+      <button class="tb-btn" id="btnMax" title="Ekranı kapla">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3">
+          <rect x="1.6" y="1.6" width="8.8" height="8.8" rx="1.2" />
+        </svg>
+      </button>
+      <button class="tb-btn close" id="btnClose" title="Kapat">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M2 2l8 8M10 2l-8 8" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="shell">
+
+    <!-- Uygulama başlığı -->
+    <header class="app-header">
+      <div class="logo-wrap"><img src="../public/mlogo.png" alt="MoDPI" width="44" height="44"></div>
+      <div class="wordmark">
+        <h1>MoDPI</h1>
+        <span class="tagline" data-i18n="tagline">Özgür internete hoşgeldiniz.</span>
+      </div>
+      <div class="status-pill" id="statusPill" data-tone="off" role="status" aria-live="polite">
+        <span class="dot"></span><span id="statusPillText" data-i18n="pill_off">Koruma Devre Dışı</span>
+      </div>
+    </header>
+
+    <!-- Güncelleme şeridi: yeni sürüm bulununca görünür; indirme kendiliğinden başlar -->
+    <div class="update-banner hidden" id="updateBanner" role="status" aria-live="polite">
+      <div class="update-banner-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M12 3v11" />
+          <path d="M7 10l5 5 5-5" />
+          <path d="M5 20h14" />
+        </svg>
+      </div>
+      <div class="update-banner-main">
+        <div class="update-banner-title" id="updateBannerTitle">Yeni sürüm</div>
+        <div class="update-banner-desc" id="updateBannerDesc"></div>
+        <div class="progress update-banner-progress hidden" id="updateBannerProgress">
+          <div id="updateBannerBar"></div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm hidden" id="updateBannerInstall" data-i18n="install_update">Kur ve yeniden
+        başlat</button>
+    </div>
+
+    <!-- EKRAN 1: Koruma -->
+    <section class="screen active" id="screen-dashboard" role="tabpanel" aria-label="Koruma">
+      <div class="card protection-hero">
+        <div class="hero-main">
+          <button class="power-btn" id="powerBtn" data-state="off" aria-pressed="false" title="Koruma anahtarı">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v9" />
+              <path d="M6.3 6.3a8 8 0 1 0 11.4 0" />
+            </svg>
+          </button>
+          <div class="hero-text">
+            <h2 id="heroTitle" data-i18n="hero_off_title">Koruma Devre Dışı</h2>
+            <p id="heroSub" data-i18n="hero_off_sub">Trafiğiniz filtrelenmeden akıyor. Başlatmak için güç düğmesine
+              basın.</p>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="hero_engine_label">Motor</span>
+            <span class="meta-value" id="engineChip">—</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label" data-i18n="hero_tech_label">Teknik</span>
+            <span class="meta-value" id="strategyChip">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Yedek yol: bir site üç denemede açılmazsa Tor devreye girer; durum
+           güncelleme şeridindeki gibi başlık, açıklama ve ilerleme çubuğuyla. -->
+      <div class="card fallback-card hidden" id="fallbackCard" data-state="idle" role="status" aria-live="polite">
+        <div class="fallback-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+            stroke-linejoin="round">
+            <circle cx="6" cy="6" r="2.4" />
+            <circle cx="18" cy="18" r="2.4" />
+            <path d="M8.4 6H14a4 4 0 0 1 0 8h-4a4 4 0 0 0 0 8h5.6" />
+          </svg>
+        </div>
+        <div class="fallback-main">
+          <div class="fallback-title">
+            <span data-i18n="fallback_title">Yedek yol: Tor</span>
+            <span class="fallback-badge" id="fallbackBadge"></span>
+          </div>
+          <div class="fallback-desc" id="fallbackState"></div>
+          <div class="progress hidden" id="fallbackProgress">
+            <div id="fallbackBar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-grid" aria-label="Bağlantı istatistikleri">
+        <div class="stat">
+          <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M12 5v14M5 12l7 7 7-7" />
+            </svg><span data-i18n="stat_down">İndirme</span></div>
+          <div class="value num" id="stDown">0 <small>KB/s</small></div>
+        </div>
+        <div class="stat">
+          <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg><span data-i18n="stat_up">Yükleme</span></div>
+          <div class="value num" id="stUp">0 <small>KB/s</small></div>
+        </div>
+        <div class="stat">
+          <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5" />
+              <path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5" />
+            </svg><span data-i18n="stat_conns">Bağlantı</span></div>
+          <div class="value num" id="stConns">0</div>
+        </div>
+        <div class="stat">
+          <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg><span data-i18n="stat_session">Oturum</span></div>
+          <div class="value num" id="stSession">00:00</div>
+        </div>
+        <div class="stat">
+          <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <path d="M7 10l5 5 5-5" />
+              <path d="M12 15V3" />
+            </svg><span data-i18n="stat_total_down">Toplam ↓</span></div>
+          <div class="value num" id="stTotalDown">0 MB</div>
+        </div>
+        <div class="stat">
+          <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <path d="M7 14l5-5 5 5" />
+              <path d="M12 9v12" />
+            </svg><span data-i18n="stat_total_up">Toplam ↑</span></div>
+          <div class="value num" id="stTotalUp">0 MB</div>
+        </div>
+        <div class="stat">
+          <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <ellipse cx="12" cy="6" rx="8" ry="3" />
+              <path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6" />
+              <path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+            </svg><span data-i18n="stat_dns">DNS</span></div>
+          <div class="value text" id="stDns">—</div>
+        </div>
+        <div class="stat">
+          <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M5.6 5.6l12.8 12.8" />
+            </svg><span data-i18n="stat_blocked">Engellenen reklam</span></div>
+          <div class="value num" id="stBlocked">0</div>
+        </div>
+        <div class="stat">
+          <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.8 8.6a5.5 5.5 0 0 0-9.3-3.9 5.5 5.5 0 0 0-9.3 3.9c0 5.4 9.3 10.4 9.3 10.4s9.3-5 9.3-10.4z" />
+            </svg><span data-i18n="stat_health">Sağlık</span></div>
+          <div class="value text" id="stHealth">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 data-i18n="quick_diag_heading">Hızlı Tanılama</h3>
+          <button class="btn btn-ghost btn-sm" id="quickProbeBtn" data-i18n="quick_probe_btn">YouTube testi</button>
+        </div>
+        <div class="probe-result" id="quickProbeResult" data-i18n="quick_probe_empty">Henüz test yapılmadı. Motor
+          açıkken gerçek bir TLS el sıkışması denenir.</div>
+      </div>
+    </section>
+
+    <!-- EKRAN 2: Tanılama -->
+    <section class="screen" id="screen-diag" role="tabpanel" aria-label="Tanılama">
+      <div class="card">
+        <h3 data-i18n="diag_heading">Motor ve Sistem Durumu</h3>
+        <div class="kv-row"><span class="k" data-i18n="d_engine">modpi-core motoru</span><span class="v" id="dEngine"
+            data-i18n="engine_not_running">kapalı</span></div>
+        <div class="kv-row"><span class="k" data-i18n="d_strategy">Etkin teknik</span><span class="v"
+            id="dStrategy">—</span></div>
+        <div class="kv-row"><span class="k" data-i18n="d_techniques">Teknik sayısı (yerleşik)</span><span class="v"
+            id="dTechniques">—</span></div>
+        <div class="kv-row"><span class="k" data-i18n="d_dns">Şifreli DNS (DoH)</span><span class="v" id="dDns">—</span>
+        </div>
+        <div class="kv-row"><span class="k" data-i18n="d_proxy">Sistem proxy'si (PAC)</span><span class="v"
+            id="dProxy">—</span></div>
+        <div class="kv-row"><span class="k" data-i18n="d_advanced">Gelişmiş mod (WinDivert)</span><span class="v"
+            id="dAdvanced">—</span></div>
+        <div class="kv-row"><span class="k" data-i18n="d_tor">Son çıkış yolu (Tor)</span><span class="v"
+            id="dTor">—</span></div>
+        <div class="kv-row"><span class="k" data-i18n="d_port">Dinleme bağlantı noktası</span><span class="v mono"
+            id="dPort">—</span></div>
+        <div class="kv-row"><span class="k" data-i18n="d_desync">Atlatılan paket</span><span class="v num"
+            id="dDesync">0</span></div>
+        <div class="kv-row"><span class="k" data-i18n="d_tls">TLS el sıkışma</span><span class="v num"
+            id="dTls">0</span></div>
+        <div class="kv-row"><span class="k" data-i18n="d_blocked">Kesilen bağlantı</span><span class="v num"
+            id="dBlocked">0</span></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="test_heading">Bağlantı Testi</h3>
+        <div class="btn-row" style="margin-top:0">
+          <input class="log-search" id="probeHost" data-i18n-placeholder="test_placeholder"
+            placeholder="ör. youtube.com" spellcheck="false" autocomplete="off" maxlength="253" style="flex:1">
+          <button class="btn btn-primary" id="probeRunBtn" data-i18n="test_button">Test et</button>
+        </div>
+        <div class="probe-result" id="probeResult" data-i18n="test_empty_hint" style="margin-top:10px">Motor açıkken bir
+          alan adı yazıp test edin. Sonuç, motorun o ana bilgisayara yaptığı gerçek bağlantı denemesine dayanır.</div>
+        <p class="hint" data-i18n="test_note">Not: Bazı ağlar stateful DPI kullanır. Temel mod işe yaramazsa Gelişmiş ağ
+          modunu deneyin (Ayarlar → Gelişmiş).</p>
+      </div>
+
+      <div class="card warn-card">
+        <h3 data-i18n="limits_heading">Bilinen Sınırlar</h3>
+        <ul>
+          <li data-i18n="limit_stateful">Stateful (akışı yeniden birleştiren) DPI, temel modla aşılamaz; Gelişmiş mod
+            gerekir.</li>
+          <li data-i18n="limit_pac">PAC okumayan uygulamalar (bazı Qt/.NET programları) vekilden yararlanamaz.</li>
+          <li data-i18n="limit_dns_forgery">Sahte DNS algılaması kesinlik iddiası değil, bulgudur.</li>
+          <li data-i18n="limit_ip_block">IP tabanlı engelleme ve internet kesintileri hiçbir teknikle aşılamaz.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- EKRAN 3: Ayarlar -->
+    <section class="screen" id="screen-settings" role="tabpanel" aria-label="Ayarlar">
+      <div class="settings-tabs" role="tablist" aria-label="Ayar bölümleri">
+        <button class="settings-tab" role="tab" aria-selected="true" data-tab="general"
+          data-i18n="tab_general">Genel</button>
+        <button class="settings-tab" role="tab" aria-selected="false" data-tab="connection"
+          data-i18n="tab_connection">Bağlantı</button>
+        <button class="settings-tab" role="tab" aria-selected="false" data-tab="advanced"
+          data-i18n="tab_advanced">Gelişmiş</button>
+        <button class="settings-tab" role="tab" aria-selected="false" data-tab="app"
+          data-i18n="tab_app">Uygulama</button>
+      </div>
+
+      <!-- Genel -->
+      <div class="settings-panel active" id="panel-general" role="tabpanel">
+        <div class="card">
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="language_title">Dil</div>
+              <div class="field-desc" data-i18n="language_desc">Uygulama dili</div>
+            </div>
+            <div class="picker compact" id="langSelect">
+              <select class="picker-native" id="setLanguage" tabindex="-1" aria-hidden="true"></select>
+              <button class="picker-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false"
+                data-i18n-aria-label="language_title">
+                <span class="picker-label" id="langBtnLabel">Türkçe</span>
+                <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div class="picker-menu hidden" id="langMenu" role="listbox" data-i18n-aria-label="language_title"></div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="general_autostart">Windows başlangıcında çalıştır</div>
+              <div class="field-desc" data-i18n="general_autostart_desc">Oturum açıldığında MoDPI tepside hazır bekler
+              </div>
+            </div><label class="switch"><input type="checkbox" id="setAutoStart"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="general_minimize">Sistem tepsisine küçült</div>
+              <div class="field-desc" data-i18n="general_minimize_desc">Pencere kapatıldığında uygulama tepside
+                çalışmayı sürdürür</div>
+            </div><label class="switch"><input type="checkbox" id="setMinimizeToTray"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="general_tray_icon">Tepsi simgesini göster</div>
+              <div class="field-desc" data-i18n="general_tray_icon_desc">Koruma durumunu tepsi simgesinde yansıtır</div>
+            </div><label class="switch"><input type="checkbox" id="setShowTrayIcon"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="general_notifications">Bildirimleri etkinleştir</div>
+              <div class="field-desc" data-i18n="general_notifications_desc">Koruma aç/kapa ve önemli uyarı bildirimleri
+              </div>
+            </div><label class="switch"><input type="checkbox" id="setShowNotifications"><span
+                class="track"></span><span class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="theme_title">Tema</div>
+              <div class="field-desc" data-i18n="theme_desc">Görünümü seçin</div>
+            </div>
+            <div class="picker" id="themeSelect">
+              <select class="picker-native" id="setDarkTheme" tabindex="-1" aria-hidden="true">
+                <option value="koyu" data-i18n="theme_obsidian">Koyu Obsidian</option>
+                <option value="oled" data-i18n="theme_oled">OLED Siyah</option>
+                <option value="siyah" data-i18n="theme_black">Tam Siyah</option>
+                <option value="gece" data-i18n="theme_midnight">Gece Mavisi</option>
+                <option value="grafit" data-i18n="theme_graphite">Grafit</option>
+                <option value="buz" data-i18n="theme_ice">Buz Mavisi</option>
+                <option value="orman" data-i18n="theme_forest">Orman Yeşili</option>
+                <option value="lavanta" data-i18n="theme_lavender">Lavanta</option>
+                <option value="kahve" data-i18n="theme_coffee">Sıcak Kahve</option>
+              </select>
+              <button class="picker-btn" id="themeBtn" type="button" aria-haspopup="listbox" aria-expanded="false"
+                data-i18n-aria-label="theme_title">
+                <span class="picker-swatch" id="themeSwatch" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="picker-label" id="themeBtnLabel">Koyu Obsidian</span>
+                <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div class="picker-menu hidden" id="themeMenu" role="listbox" data-i18n-aria-label="theme_title"></div>
+            </div>
+          </div>
+          <div class="group-title" data-i18n="tab_app">Uygulama</div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="general_reset">Ayarları sıfırla</div>
+              <div class="field-desc" data-i18n="general_reset_desc">Tüm ayarları ilk kurulum durumuna döndürür; koruma
+                kapatılır</div>
+            </div><button class="btn btn-danger btn-sm" id="resetSettingsBtn" data-i18n="reset_button">Sıfırla…</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bağlantı -->
+      <div class="settings-panel" id="panel-connection" role="tabpanel">
+        <div class="card">
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="bypass_title">Bypass tekniği</div>
+              <div class="field-desc" data-i18n="bypass_desc">“Otomatik”, her site için çalışan tekniği kendisi bulur
+                (önerilen)</div>
+            </div>
+            <div class="picker" id="strategySelect">
+              <select class="picker-native" id="setStrategy" tabindex="-1" aria-hidden="true">
+                <option value="auto" data-i18n="strategy_auto">Otomatik (önerilen)</option>
+                <option value="split" data-i18n="strategy_split">TCP Paket Bölme (split)</option>
+                <option value="tlsrec" data-i18n="strategy_tlsrec">TLS Kayıt Bölme (tlsrec)</option>
+                <option value="disorder" data-i18n="strategy_disorder">Paket Sıralama (disorder)</option>
+                <option value="oob" data-i18n="strategy_oob">OOB baytı (oob)</option>
+                <option value="multisplit" data-i18n="strategy_multisplit">Çoklu Bölme (multisplit)</option>
+                <option value="split-disorder" data-i18n="strategy_split_disorder">Bölme + Sıralama</option>
+                <option value="httpcase" data-i18n="strategy_httpcase">HTTP Host Düzenleme</option>
+                <option value="custom" data-i18n="strategy_custom">Özel yapılandırma…</option>
+                <option value="none" data-i18n="strategy_none">Kapalı (doğrudan)</option>
+              </select>
+              <button class="picker-btn" id="strategyBtn" type="button" aria-haspopup="listbox" aria-expanded="false"
+                data-i18n-aria-label="bypass_title">
+                <span class="picker-label" id="strategyBtnLabel">Otomatik (önerilen)</span>
+                <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div class="picker-menu hidden" id="strategyMenu" role="listbox" data-i18n-aria-label="bypass_title"></div>
+            </div>
+          </div>
+          <div class="field-row hidden" id="customStrategyRow">
+            <div class="field-main" style="flex:1">
+              <div class="field-title" data-i18n="custom_strategy_title">Özel strateji ifadesi</div><input
+                class="text-input mono" id="setCustomStrategy" placeholder="ör. split(sni),tlsrec(sni)"
+                style="max-width:100%;margin-top:6px" spellcheck="false">
+              <div class="field-desc" data-i18n="custom_strategy_desc">Virgülle ayrılmış op’lar:
+                split/disorder/tlsrec/oob/httpcase. Konum: sni, sni_mid, sni_end, host ya da bayt uzaklığı.</div>
+            </div>
+          </div>
+
+          <div class="group-title" data-i18n="dns_protection">DNS</div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="dns_protection">Şifreli DNS koruması</div>
+              <div class="field-desc" data-i18n="dns_protection_desc">DoH üzerinden şifreli çözümleme; sahte DNS
+                yanıtlarını engeller</div>
+            </div><label class="switch"><input type="checkbox" id="setDnsProtection"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="dns_server">DNS sunucusu</div>
+              <div class="field-desc" data-i18n="dns_server_desc">Otomatik: en hızlı çalışan DoH yolunu seçer</div>
+            </div>
+            <div class="picker" id="dnsSelect">
+              <select class="picker-native" id="setDnsServer" tabindex="-1" aria-hidden="true">
+                <option value="auto" data-i18n="dns_auto">Otomatik (önerilen)</option>
+                <option value="cloudflare">Cloudflare (1.1.1.1)</option>
+                <option value="google">Google (8.8.8.8)</option>
+                <option value="quad9">Quad9 (9.9.9.9)</option>
+                <option value="adguard">AdGuard (94.140.14.140)</option>
+                <option value="custom" data-i18n="dns_custom">Özel sunucu…</option>
+              </select>
+              <button class="picker-btn" id="dnsBtn" type="button" aria-haspopup="listbox" aria-expanded="false"
+                data-i18n-aria-label="dns_server">
+                <span class="picker-label" id="dnsBtnLabel">Otomatik (önerilen)</span>
+                <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div class="picker-menu hidden" id="dnsMenu" role="listbox" data-i18n-aria-label="dns_server"></div>
+            </div>
+          </div>
+          <div class="field-row hidden" id="customDnsRow">
+            <div class="field-main" style="flex:1">
+              <div class="field-title" data-i18n="dns_custom_title">Özel DNS sunucusu</div><input
+                class="text-input mono" id="setCustomDns"
+                placeholder="ör. 1.1.1.1 veya https://dns.example.com/dns-query" style="max-width:100%;margin-top:6px"
+                spellcheck="false">
+              <div class="field-desc" data-i18n="dns_custom_desc">IP adresi ya da DoH URL’si. Boş bırakırsanız otomatik
+                kullanılır.</div><label class="switch" style="margin-top:8px"><input type="checkbox"
+                  id="setCustomDnsStrict"><span class="track"></span><span class="knob"></span></label> <span
+                class="field-desc" style="display:inline" data-i18n="dns_strict">Yalnızca bu sunucuyu kullan (yedek
+                yok)</span>
+            </div>
+          </div>
+
+          <div class="group-title" data-i18n="route_mode_title">IP ve QUIC</div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="ipv6_auto">Ağa göre otomatik</div>
+              <div class="field-desc" data-i18n="ipv6_auto_desc">Kullandığınız ağ IPv6 destekliyorsa açar, desteklemiyorsa
+                kapalı tutar.</div>
+              <div class="field-desc" id="ipv6State"></div>
+            </div><label class="switch"><input type="checkbox" id="setIpv6Auto"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="ipv6_prefer">IPv6 tercih et</div>
+              <div class="field-desc" data-i18n="ipv6_prefer_desc">IPv6 adresi varsa önce onu dener</div>
+            </div><label class="switch"><input type="checkbox" id="setPreferIpv6"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="ipv4_only">Yalnızca IPv4</div>
+              <div class="field-desc" data-i18n="ipv4_only_desc">IPv6 adres aramalarını tamamen kapatır</div>
+            </div><label class="switch"><input type="checkbox" id="setIpv4Only"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="quic_block">QUIC düşürme</div>
+              <div class="field-desc" data-i18n="quic_block_desc">UDP/443 QUIC paketlerini düşürerek trafiğin TCP'ye
+                (modpi-core üzerinden) düşmesini sağlar</div>
+            </div><label class="switch"><input type="checkbox" id="setQuicBlock"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="adblock_title">Reklam ve izleyici engelleme</div>
+              <div class="field-desc" data-i18n="adblock_desc">Reklamları ve izleyicileri alan adı düzeyinde engeller
+                (AdGuard DNS gibi): listedeki adlar hiç çözümlenmez ve bağlantı kurulmaz. Sitenin kendi içindeki
+                reklamlar (ör. video içi) kalabilir.</div>
+            </div><label class="switch"><input type="checkbox" id="setAdBlock"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row" id="adBlockAllowRow">
+            <div class="field-main" style="flex:1">
+              <div class="field-title" data-i18n="adblock_allow_title">İzin verilen reklam alan adları (satır başına bir tane)</div>
+              <div class="field-desc" data-i18n="adblock_allow_desc">Bu alan adları ve altındaki adlar asla engellenmez.</div>
+              <textarea class="text-input" id="setAdBlockAllow" placeholder="ör. ads.example.com"
+                spellcheck="false" style="margin-top:6px"></textarea>
+            </div>
+          </div>
+          <div class="field-row field-row-wrap">
+            <div class="field-main" style="flex:1">
+              <div class="field-title" data-i18n="adblock_ext_title">Tarayıcı reklam engelleyici (eklenti)</div>
+              <div class="field-desc" data-i18n="adblock_ext_desc">Video içi (YouTube) ve sayfa içi reklamlar
+                yalnızca tarayıcıda engellenir. Tarayıcıyı seçip “Kurulumu başlat”a basın: klasör hazırlanır, yolu panoya
+                kopyalanır ve eklenti sayfası açılır.</div>
+              <div class="field-desc" data-i18n="adblock_ext_steps">Eklenti sayfasında Geliştirici modunu açın,
+                “Paketlenmemiş öğe yükle” deyin ve adres çubuğuna yapıştırın.</div>
+              <div class="ext-controls">
+                <div class="picker ext-picker" id="extBrowserPicker">
+                  <select class="picker-native" id="adblockExtBrowser" tabindex="-1" aria-hidden="true"></select>
+                  <button class="picker-btn" id="extBrowserBtn" type="button" aria-haspopup="listbox"
+                    aria-expanded="false" data-i18n-aria-label="adblock_ext_title">
+                    <span class="picker-label" id="extBrowserBtnLabel">—</span>
+                    <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                  <div class="picker-menu hidden" id="extBrowserMenu" role="listbox"
+                    data-i18n-aria-label="adblock_ext_title"></div>
+                </div>
+                <button class="btn btn-primary btn-sm" id="adblockExtInstall"
+                  data-i18n="adblock_ext_btn">Kurulumu başlat</button>
+                <button class="btn btn-ghost btn-sm" id="adblockExtBtn"
+                  data-i18n="adblock_ext_folder">Klasörü aç</button>
+              </div>
+              <div class="ext-path mono hidden" id="adblockExtPath"></div>
+              <div class="field-desc" data-i18n="adblock_ext_sync">Buradaki ana anahtar kapalıyken
+                eklenti de engellemez; simgesine basınca kendi ayar paneli açılır.</div>
+            </div>
+          </div>
+
+          <div class="group-title" data-i18n="apps_heading">Uygulamalar</div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="discord_app">Discord uygulaması</div>
+              <div class="field-desc" data-i18n="discord_app_desc">Discord'un ayar dosyasına tek satır ekleyerek açılışı
+                ve güncellemeyi MoDPI üzerinden geçirir; kapatınca satır silinir. Discord engellendiğinde önerilir.
+              </div>
+            </div><label class="switch"><input type="checkbox" id="setDiscordMode"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="store_apps">Microsoft Store uygulamaları</div>
+              <div class="field-desc" data-i18n="store_apps_desc">Xbox, Microsoft Store ve diğer Store uygulamalarının
+                yerel geri döngü iznini açar (tek seferlik izin); kapatınca izinler geri alınır.</div>
+            </div><label class="switch"><input type="checkbox" id="setStoreApps"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="roblox_apps">Oyunlar ve uygulamalar (Roblox)</div>
+              <div class="field-desc" data-i18n="roblox_apps_desc">Roblox gibi sistem proxy'sini yok sayan programları
+                kapsamak için paket düzeyinde Gelişmiş mod gerekir.</div>
+            </div><label class="switch"><input type="checkbox" id="setAdvancedApps"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+
+          <div class="group-title" data-i18n="net_heading">Ağ</div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="net_reset_title">Ağ değişince teknikleri sıfırla</div>
+              <div class="field-desc" data-i18n="net_reset_desc">Wi-Fi ya da Ethernet değiştiğinde öğrenilen
+                teknikler ve bağlantı testi önbelleği sıfırlanır; motor yeni ağda teknikleri baştan dener.</div>
+            </div><label class="switch"><input type="checkbox" id="setNetworkAutoReset"><span
+                class="track"></span><span class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="hotspot_title">Hotspot (tethering) modu</div>
+              <div class="field-desc" data-i18n="hotspot_desc">Yalnızca evinizde internet yokken telefondan
+                hotspot açıyorsanız açın. Operatör, internet paylaşımını bilgisayardan çıkan paketlerin TTL
+                değerinden tanır; bu mod TTL'i telefona eşitleyerek paylaşım sayacının şişmesini önler. Normal
+                bağlantıda kapalı bırakın. Açarken Windows yönetici izni (UAC) sorar; yalnızca IPv4 trafiğini
+                etkiler.</div>
+            </div><label class="switch"><input type="checkbox" id="setHotspotMode"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+
+          <div class="group-title" data-i18n="route_mode_title">Yönlendirme</div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="route_mode_title">Alan adı modu</div>
+              <div class="field-desc" data-i18n="route_mode_desc">Tümü: tüm siteler vekil üzerinden · Listedekiler:
+                yalnızca aşağıdaki siteler</div>
+            </div>
+            <div class="picker" id="routeSelect">
+              <select class="picker-native" id="setRouteMode" tabindex="-1" aria-hidden="true">
+                <option value="all" data-i18n="route_mode_all">Tümü</option>
+                <option value="listed" data-i18n="route_mode_listed">Yalnızca listedekiler</option>
+              </select>
+              <button class="picker-btn" id="routeBtn" type="button" aria-haspopup="listbox" aria-expanded="false"
+                data-i18n-aria-label="route_mode_title">
+                <span class="picker-label" id="routeBtnLabel">Tümü</span>
+                <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div class="picker-menu hidden" id="routeMenu" role="listbox" data-i18n-aria-label="route_mode_title"></div>
+            </div>
+          </div>
+          <div class="field-row hidden" id="siteListRow">
+            <div class="field-main" style="flex:1">
+              <div class="field-title" data-i18n="site_list_title">Yalnızca bu siteler (satır başına bir alan adı)</div>
+              <textarea class="text-input" id="setSiteList" placeholder="youtube.com&#10;x.com"
+                spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-main" style="flex:1">
+              <div class="field-title" data-i18n="exceptions_title">Alan adı istisnaları</div>
+              <div class="field-desc" data-i18n="exceptions_desc">Bu siteler asla MoDPI üzerinden geçmez (satır başına
+                bir alan adı)</div><textarea class="text-input" id="setExceptions" placeholder="ör. bankam.com.tr"
+                spellcheck="false" style="margin-top:6px"></textarea>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="proxy_reapply_title">Sistem proxy ayarı</div>
+              <div class="field-desc" id="proxyStateLine" data-i18n="proxy_state_off">Koruma kapalıyken proxy yok</div>
+            </div><button class="btn btn-ghost btn-sm" id="reapplyProxyBtn" data-i18n="proxy_reapply">Yeniden
+              uygula</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="tor_title">Son çıkış yolu: Tor</div>
+              <div class="field-desc" data-i18n="tor_desc">Bir site hiçbir teknikle açılmazsa Tor üzerinden açılır;
+                kendiliğinden devreye girer. Yalnızca o sitenin trafiği Tor'dan geçer.</div>
+              <div class="field-desc" id="torStateLine" style="margin-top:6px"></div>
+            </div><label class="switch"><input type="checkbox" id="setTorFallback"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row hidden" id="torBridgesRow">
+            <div class="field-main" style="flex:1">
+              <div class="field-title" data-i18n="tor_bridges_title">Tor köprüleri (isteğe bağlı)</div>
+              <div class="field-desc" data-i18n="tor_bridges_desc">Ağ Tor'u da engelliyorsa köprü satırlarını
+                yapıştırın (satır başına bir köprü, obfs4/webtunnel/meek). Boş bırakılırsa doğrudan bağlanılır.</div>
+              <textarea class="text-input" id="setTorBridges" placeholder="obfs4 192.0.2.1:443 FINGERPRINT cert=... iat-mode=0"
+                spellcheck="false" style="margin-top:6px"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gelişmiş -->
+      <div class="settings-panel" id="panel-advanced" role="tabpanel">
+        <div class="card">
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="advanced_mode">Gelişmiş ağ modu</div>
+              <div class="field-desc" id="advancedDesc" data-i18n="advanced_desc">Stateful DPI için paket düzeyi
+                (WinDivert + yönetici). Temel mod yetmiyorsa açın.</div>
+            </div><label class="switch"><input type="checkbox" id="setAdvancedMode"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="advanced_autostart">Windows açılışında Gelişmiş modu otomatik aç</div>
+              <div class="field-desc" data-i18n="advanced_autostart_desc">MoDPI her açıldığında Gelişmiş mod da kendiliğinden açılır (yönetici izni gerekebilir)</div>
+            </div><label class="switch"><input type="checkbox" id="setAdvancedAutoStart"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="advanced_anticheat">Hile korumalı oyunlarda Gelişmiş modu kapat</div>
+              <div class="field-desc" data-i18n="advanced_anticheat_desc">Anti-Cheat (Vanguard, Easy Anti-Cheat,
+                BattlEye vb.) olan bir oyun açılınca Gelişmiş mod kendiliğinden kapanır; oyun kapanınca yeniden
+                açılır.</div>
+            </div><label class="switch"><input type="checkbox" id="setAntiCheatGuard"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row field-row-wrap">
+            <div class="field-main">
+              <div class="field-title" data-i18n="advanced_fake_ttl">Decoy (sahte paket) TTL</div>
+              <div class="field-desc" data-i18n="advanced_fake_ttl_desc">Sahte paketin kaç atlama sonra düşüreceği
+                (1–32)</div>
+              <div class="field-desc" data-i18n="advanced_fake_ttl_auto_desc">Otomatik: açılmayan sitelerde TTL
+                kendiliğinden denenir (varsayılan 4'ten başlar)</div>
+            </div>
+            <div class="ttl-controls">
+              <span class="field-desc" data-i18n="advanced_fake_ttl_auto">Otomatik</span>
+              <label class="switch"><input type="checkbox" id="setAdvancedFakeTtlAuto"><span
+                  class="track"></span><span class="knob"></span></label>
+              <input class="text-input num" type="number" id="setAdvancedFakeTtl" min="1" max="32" step="1"
+                style="max-width:80px">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="advanced_quic">QUIC paketlerini çekirdekte düşür</div>
+              <div class="field-desc" data-i18n="advanced_quic_desc">Tarayıcı HTTP/3 yerine TCP kullanır (YouTube vb.
+                için gerekli olabilir)</div>
+            </div><label class="switch"><input type="checkbox" id="setAdvancedQuicBlock"><span
+                class="track"></span><span class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="advanced_udp_fake">Ses trafiğine decoy gönder</div>
+              <div class="field-desc" data-i18n="advanced_udp_fake_desc">Discord vb. ses datagramlarının ilk
+                paketlerinin önüne sahte paketler koyar</div>
+            </div><label class="switch"><input type="checkbox" id="setAdvancedUdpFake"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+
+          <div class="group-title" data-i18n="restart_engine">Motor</div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="restart_engine">Motoru yeniden başlat</div>
+              <div class="field-desc" data-i18n="restart_engine_desc">modpi-core sürecini kapatıp yeniden açar; proxy
+                ayarları tazelenir</div>
+            </div><button class="btn btn-ghost btn-sm" id="restartEngineBtn" data-i18n="restart_button">Yeniden
+              başlat</button>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="network_repair">Ağ onarımı</div>
+              <div class="field-desc" data-i18n="network_repair_desc">Dosyaları doğrular, öğrenilen teknikleri sıfırlar,
+                DNS önbelleğini boşaltır, WinHTTP'yi denetler</div>
+            </div><button class="btn btn-ghost btn-sm" id="repairBtn" data-i18n="repair_button">Onar</button>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="diagnostics_logs">Tanılama kayıtları</div>
+              <div class="field-desc" data-i18n="diagnostics_logs_desc">Motor ve uygulama olaylarının günlüğü</div>
+            </div><button class="btn btn-ghost btn-sm" id="gotoLogsBtn" data-i18n="logs_button">Günlükleri aç</button>
+          </div>
+
+          <div class="group-title" data-i18n="probe_tests_heading">Bağlantı Testleri</div>
+          <div class="btn-row" style="margin-top:2px">
+            <button class="btn btn-ghost btn-sm probe-quick" data-host="www.youtube.com">YouTube</button>
+            <button class="btn btn-ghost btn-sm probe-quick" data-host="www.instagram.com">Instagram</button>
+            <button class="btn btn-ghost btn-sm probe-quick" data-host="x.com">X</button>
+            <button class="btn btn-ghost btn-sm probe-quick" data-host="discord.com">Discord</button>
+            <button class="btn btn-ghost btn-sm probe-quick" data-host="tr.wikipedia.org">Wikipedia</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Uygulama -->
+      <div class="settings-panel" id="panel-app" role="tabpanel">
+        <div class="card">
+          <div class="group-title" data-i18n="appearance_group">Görünüm</div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="accent_title">Vurgu rengi</div>
+              <div class="field-desc" data-i18n="accent_desc">Düğmeler, güç halkası ve vurgular bu rengi kullanır</div>
+            </div>
+            <div class="accent-picker" id="accentPicker" role="radiogroup" data-i18n-aria-label="accent_title">
+              <button class="accent-dot" type="button" role="radio" data-accent="mavi" aria-checked="true"
+                data-i18n-title="accent_blue" style="--dot:#38bdf8"></button>
+              <button class="accent-dot" type="button" role="radio" data-accent="mor" aria-checked="false"
+                data-i18n-title="accent_purple" style="--dot:#a78bfa"></button>
+              <button class="accent-dot" type="button" role="radio" data-accent="pembe" aria-checked="false"
+                data-i18n-title="accent_pink" style="--dot:#f472b6"></button>
+              <button class="accent-dot" type="button" role="radio" data-accent="turuncu" aria-checked="false"
+                data-i18n-title="accent_orange" style="--dot:#fb923c"></button>
+              <button class="accent-dot" type="button" role="radio" data-accent="amber" aria-checked="false"
+                data-i18n-title="accent_amber" style="--dot:#fbbf24"></button>
+              <button class="accent-dot" type="button" role="radio" data-accent="yesil" aria-checked="false"
+                data-i18n-title="accent_green" style="--dot:#34d399"></button>
+              <button class="accent-dot" type="button" role="radio" data-accent="turkuaz" aria-checked="false"
+                data-i18n-title="accent_teal" style="--dot:#2dd4bf"></button>
+              <button class="accent-dot" type="button" role="radio" data-accent="indigo" aria-checked="false"
+                data-i18n-title="accent_indigo" style="--dot:#818cf8"></button>
+              <button class="accent-dot" type="button" role="radio" data-accent="kirmizi" aria-checked="false"
+                data-i18n-title="accent_red" style="--dot:#f87171"></button>
+              <button class="accent-dot" type="button" role="radio" data-accent="lime" aria-checked="false"
+                data-i18n-title="accent_lime" style="--dot:#a3e635"></button>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="auto_update">Güncellemeleri otomatik denetle</div>
+              <div class="field-desc" data-i18n="auto_update_desc">Arka planda yeni sürüm olup olmadığını denetler</div>
+            </div><label class="switch"><input type="checkbox" id="setAutoUpdate"><span class="track"></span><span
+                class="knob"></span></label>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="version_title">Sürüm</div>
+              <div class="field-desc">MoDPI <span class="mono" id="currentVersion">1.0.5</span> · <span
+                  data-i18n="version_title">motor</span>: modpi-core</div>
+            </div><button class="btn btn-primary btn-sm" id="checkUpdateBtn" data-i18n="update_check">Güncellemeleri
+              denetle</button>
+          </div>
+          <div class="field-row">
+            <div class="field-main" style="flex:1">
+              <div class="field-title" data-i18n="version_title">Güncelleme durumu</div>
+              <div class="field-desc" id="updateStateLine" data-i18n="update_state_idle">Henüz denetlenmedi</div>
+              <div class="progress hidden" id="updateProgress">
+                <div id="updateProgressBar"></div>
+              </div>
+            </div><button class="btn btn-ghost btn-sm hidden" id="downloadUpdateBtn"
+              data-i18n="download_update">İndir</button><button class="btn btn-primary btn-sm hidden"
+              id="installUpdateBtn" data-i18n="install_update">Kur ve yeniden başlat</button>
+          </div>
+
+          <div class="group-title" data-i18n="export_backup">Yedekleme</div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="export_backup">Yapılandırmayı dışa aktar</div>
+              <div class="field-desc" data-i18n="export_backup_desc">Tüm ayarları JSON dosyasına kaydeder</div>
+            </div><button class="btn btn-ghost btn-sm" id="exportBackupBtn" data-i18n="export_button">Dışa
+              aktar…</button>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="import_backup">Yapılandırmayı içe aktar</div>
+              <div class="field-desc" data-i18n="import_backup_desc">Bir yedek dosyasından ayarları geri yükler (yeniden
+                başlatılır)</div>
+            </div><button class="btn btn-ghost btn-sm" id="importBackupBtn" data-i18n="import_button">İçe
+              aktar…</button>
+          </div>
+
+          <div class="group-title" data-i18n="app_repair">Onarım</div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="app_repair">Uygulama onarımı</div>
+              <div class="field-desc" data-i18n="app_repair_desc">Motor dosyalarını, öğrenilen teknikleri, DNS
+                önbelleğini ve WinHTTP'yi onarır</div>
+            </div><button class="btn btn-ghost btn-sm" id="appRepairBtn" data-i18n="repair_button">Onar</button>
+          </div>
+          <div class="field-row">
+            <div class="field-main">
+              <div class="field-title" data-i18n="save_logs">Günlük dosyasını kaydet</div>
+              <div class="field-desc" data-i18n="save_logs_desc">Tanılama için tüm günlüğü bir metin dosyasına yazar
+              </div>
+            </div><button class="btn btn-ghost btn-sm" id="saveLogsBtn" data-i18n="logs_save">Kaydet</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EKRAN 4: Günlükler -->
+    <section class="screen" id="screen-logs" role="tabpanel" aria-label="Günlükler">
+      <div class="log-panel">
+        <div class="card log-toolbar">
+          <div class="log-filters" role="group" data-i18n-aria-label="logs_filter_all">
+            <button class="chip-btn" data-filter="" aria-pressed="true" data-i18n="logs_filter_all">Tümü</button>
+            <button class="chip-btn" data-filter="info" aria-pressed="false" data-i18n="logs_filter_info">Bilgi</button>
+            <button class="chip-btn" data-filter="success" aria-pressed="false"
+              data-i18n="logs_filter_success">Başarı</button>
+            <button class="chip-btn" data-filter="warning" aria-pressed="false"
+              data-i18n="logs_filter_warning">Uyarı</button>
+            <button class="chip-btn" data-filter="error" aria-pressed="false"
+              data-i18n="logs_filter_error">Hata</button>
+          </div>
+          <div class="log-tools">
+            <label class="log-search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input class="log-search" id="logSearch" data-i18n-placeholder="logs_search"
+                placeholder="Günlüklerde ara…" spellcheck="false" autocomplete="off">
+            </label>
+            <button class="icon-btn" id="copyLogsBtn" type="button" data-i18n-title="logs_copy"
+              data-i18n-aria-label="logs_copy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="12" height="12" rx="2" />
+                <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+              </svg>
+            </button>
+            <button class="icon-btn" id="saveLogsBtn2" type="button" data-i18n-title="logs_save"
+              data-i18n-aria-label="logs_save">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M4 19h16" />
+              </svg>
+            </button>
+            <button class="icon-btn danger" id="clearLogsBtn" type="button" data-i18n-title="logs_clear"
+              data-i18n-aria-label="logs_clear">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7h16" />
+                <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" />
+                <path d="M10 11v6M14 11v6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="log-body">
+          <div class="log-view" id="logView" role="log" aria-live="polite"></div>
+          <div class="log-empty" id="logEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <path d="m7 9 3 3-3 3" />
+              <path d="M13 15h4" />
+            </svg>
+            <div class="log-empty-title" data-i18n="logs_empty_title">Henüz günlük yok</div>
+            <div class="log-empty-desc" data-i18n="logs_empty_desc">Korumayı başlattığında motorun yaptığı işler burada satır satır görünür.</div>
+          </div>
+          <button class="log-jump hidden" id="logJump" type="button"></button>
+        </div>
+        <div class="log-footer"><span data-i18n="logs_footer">Bellek içi günlük · en çok 3000 satır</span><span
+            class="log-count"><span id="logCount">0</span> <span data-i18n="logs_lines">satır</span></span></div>
+      </div>
+    </section>
+
+    <!-- EKRAN 5: Hakkında -->
+    <section class="screen" id="screen-about" role="tabpanel" aria-label="Hakkında">
+      <div class="card about-hero">
+        <img src="../public/mlogo.png" alt="MoDPI">
+        <h2>MoDPI</h2>
+        <div class="ver"><span data-i18n="about_version">Sürüm</span> <span class="num" id="aboutVersion">1.0.5</span> ·
+          <span data-i18n="d_engine">motor</span>: modpi-core
+        </div>
+        <div class="author" data-i18n="about_author">Motion tarafından geliştirildi</div>
+        <p data-i18n="about_desc">MoDPI, kısıtlı ağlarda uygulamaların engelsiz çalışmasını sağlayan açık kaynak bir DPI
+          atlatma aracıdır. Trafiğiniz hiçbir sunucuya gitmez; yalnızca filtreyi aşmak için yeniden biçimlendirilir.</p>
+        <div class="btn-row" style="justify-content:center">
+          <button class="btn btn-ghost btn-sm" id="aboutUpdateBtn" data-i18n="about_update_button">Güncellemeleri
+            denetle</button>
+          <button class="btn btn-ghost btn-sm" id="aboutGithubBtn"><span
+              data-i18n="about_github_button">GitHub</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px">
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg></button>
+        </div>
+        <div class="about-update">
+          <div class="field-desc" id="aboutUpdateState" data-i18n="update_state_idle">Henüz denetlenmedi</div>
+          <div class="progress hidden" id="aboutUpdateProgress">
+            <div id="aboutUpdateBar"></div>
+          </div>
+          <div class="btn-row" style="justify-content:center;margin-top:8px">
+            <button class="btn btn-ghost btn-sm hidden" id="aboutDownloadBtn"
+              data-i18n="download_update">İndir</button>
+            <button class="btn btn-primary btn-sm hidden" id="aboutInstallBtn"
+              data-i18n="install_update">Kur ve yeniden başlat</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="community_heading">Topluluk</h3>
+        <div class="community-hero">
+          <div class="community-live">
+            <div class="live-head"><span data-i18n="community_downloads">GitHub'dan toplam indirme</span></div>
+            <div class="live-num num" id="communityDownloads">—</div>
+            <div class="live-caption"><span class="live-chip" id="communityDelta"
+                data-i18n="community_verified">GitHub'da doğrulanabilir</span></div>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="communityVerify">
+            <span data-i18n="community_verify">GitHub'da doğrula</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" style="width:12px;height:12px">
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </button>
+        </div>
+        <div class="community-stats">
+          <div class="cstat">
+            <span class="cstat-label" data-i18n="community_releases">Yayınlanan sürüm</span>
+            <span class="cstat-value num" id="communityReleases">—</span>
+          </div>
+          <div class="cstat">
+            <span class="cstat-label" data-i18n="community_latest_downloads">Son sürüm indirmesi</span>
+            <span class="cstat-value num" id="communityLatest">—</span>
+          </div>
+          <div class="cstat">
+            <span class="cstat-label" data-i18n="community_stars">GitHub yıldızı</span>
+            <span class="cstat-value num" id="communityStars">—</span>
+          </div>
+        </div>
+        <div class="hint" id="communityNote" data-i18n="community_note">Sayılar GitHub deposundan okunur; her biri depoda
+          doğrulanabilir.</div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="license_heading">Lisans ve Atıf</h3>
+        <div class="license-box" id="licenseText"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="privacy_heading">Gizlilik</h3>
+        <p style="color:var(--text-dim);font-size:12px" data-i18n="privacy_text">MoDPI hiçbir tarama geçmişi, DNS
+          sorgusu içeriği ya da kişisel veri toplamaz, saklamaz veya iletmez. Günlükler yalnızca bellekte tutulur (en
+          çok 3000 satır) ve siz kaydetmediğiniz sürece diske yazılmaz. Motor yalnızca alan adı (SNI/Host) görür; tam
+          URL'ler asla kaydedilmez.</p>
+      </div>
+    </section>
+
+    <!-- Alt gezinme -->
+    <nav class="bottom-nav" role="tablist" aria-label="Bölümler">
+      <button class="nav-btn" data-screen="screen-dashboard" aria-current="page" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M12 3l7 3.2v5.1c0 4.6-3 8.3-7 10.2-4-1.9-7-5.6-7-10.2V6.2L12 3z" />
+        </svg>
+        <span data-i18n="nav_protect">Koruma</span>
+      </button>
+      <button class="nav-btn" data-screen="screen-diag" aria-current="false" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M3 12h4l2-6 4 12 2-6h6" />
+        </svg>
+        <span data-i18n="nav_diag">Tanılama</span>
+      </button>
+      <button class="nav-btn" data-screen="screen-settings" aria-current="false" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3.2" />
+          <path
+            d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.03 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.04a1.7 1.7 0 0 0 1.02-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.04a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" />
+        </svg>
+        <span data-i18n="nav_settings">Ayarlar</span>
+      </button>
+      <button class="nav-btn" data-screen="screen-logs" aria-current="false" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+          stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="2" />
+          <path d="M8 8h8M8 12h8M8 16h5" />
+        </svg>
+        <span data-i18n="nav_logs">Günlükler</span>
+      </button>
+      <button class="nav-btn" data-screen="screen-about" aria-current="false" role="tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5M12 8h.01" />
+        </svg>
+        <span data-i18n="nav_about">Hakkında</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Sürüm notları: güncellemeden sonra bir kez; kullanıcı kapatana kadar açık -->
+  <div class="modal-backdrop hidden" id="releaseNotesModal" role="dialog" aria-modal="true"
+    aria-labelledby="releaseNotesHeading">
+    <div class="modal release-modal">
+      <div class="release-head">
+        <div>
+          <div class="release-kicker" data-i18n="release_notes_kicker">Yenilikler</div>
+          <h3 id="releaseNotesHeading"><span data-i18n="release_notes_title">Sürüm notları</span>
+            <span class="mono release-version" id="releaseNotesVersion"></span></h3>
+        </div>
+        <button class="modal-x" id="releaseNotesClose" data-i18n-aria-label="release_notes_close"
+          aria-label="Kapat">×</button>
+      </div>
+      <ul class="release-list" id="releaseNotesList"></ul>
+      <div class="release-foot">
+        <button class="btn btn-primary btn-sm" id="releaseNotesOk" data-i18n="release_notes_ok">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <!-- Onay pencereleri -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <h3 id="confirmTitle">Onay</h3>
+      <p id="confirmText">Emin misiniz?</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="confirmCancel" data-i18n="modal_cancel">Vazgeç</button>
+        <button class="btn btn-danger" id="confirmOk" data-i18n="modal_ok">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

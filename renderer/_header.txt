@@ -1,0 +1,19 @@
+'use strict';
+
+/* MoDPI - coklu dil destegi: TR (default), EN, DE, FR, ES, RU, AR, FA.
+ * Tum kullaniciya gorunen metinler bu dosyadaki sozluklerden gelir.
+ * HTML'de data-i18n="anahtar" veya data-i18n-placeholder="anahtar" ile isaretlenir. */
+
+const LANGS = [
+  { id: 'tr', name: 'Türkçe' },
+  { id: 'en', name: 'English' },
+  { id: 'de', name: 'Deutsch' },
+  { id: 'fr', name: 'Français' },
+  { id: 'es', name: 'Español' },
+  { id: 'ru', name: 'Русский' },
+  { id: 'ar', name: 'العربية' },
+  { id: 'fa', name: 'فارسی' },
+];
+
+const DICTS = {
+  
